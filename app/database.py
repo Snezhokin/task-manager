@@ -1,19 +1,16 @@
 from sqlalchemy import create_engine
+from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.orm import declarative_base
-from contextlib import contextmanager
+from app.config import settings
 
-DATABASE_URL="postgresql://taskuser:taskpass@localhost:5432/taskdb"
+DATABASE_URL = settings.DATABASE_URL
 
-engine=create_engine(DATABASE_URL)
+engine = create_engine(DATABASE_URL)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+Base = declarative_base()
 
-Session=sessionmaker(autoflush=False,autocommit=False,bind=engine)
-
-Base=declarative_base()
-
-@contextmanager
 def get_db():
-    db=Session()
+    db = SessionLocal()
     try:
         yield db
     finally:

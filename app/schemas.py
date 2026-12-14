@@ -1,63 +1,49 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr
 from typing import Optional
 from datetime import datetime
 
 class UserBase(BaseModel):
-    username:str
-    email:EmailStr
+    username: str
+    email: EmailStr
 
 class UserCreate(BaseModel):
-    username:str
-    email:EmailStr
-    password:str
+    username: str
+    email: EmailStr
+    password: str
 
-class UserOut(BaseModel):
-    id:int
-    username:str
-    email:EmailStr
-    created_at:datetime
+class UserOut(UserBase):
+    id: int
+    created_at: datetime
 
-    class Config:
-        from_attributes=True
+    model_config = ConfigDict(from_attributes=True)
 
 class TaskBase(BaseModel):
-    title:str
-    description:Optional[str]=None
-    is_completed:bool=False
-    priority:int=2
-    due_date:datetime
+    title: str
+    description: Optional[str] = None
+    is_completed: bool = False
+    priority: int = 2
+    due_date: Optional[datetime] = None
 
-class TaskCreate(BaseModel):
-    title:str
-    description:Optional[str]=None
-    is_completed:bool
-    priority:int
-    due_date:datetime
+class TaskCreate(TaskBase):
+    pass
 
 class TaskUpdate(BaseModel):
-    title:Optional[str]=None
-    description:Optional[str]=None
-    is_completed:Optional[bool]=None
-    priority:Optional[int]=None
-    due_date:Optional[datetime]=None
+    title: Optional[str] = None
+    description: Optional[str] = None
+    is_completed: Optional[bool] = None
+    priority: Optional[int] = None
+    due_date: Optional[datetime] = None
 
-class TaskOut(BaseModel):
-    id:int
-    title:str
-    description:Optional[str]=None
-    is_completed:bool
-    priority:int
-    due_date:datetime
-    create_at:datetime
-    user_id:int
+class TaskOut(TaskBase):
+    id: int
+    created_at: datetime
+    user_id: int
 
-    class Config:
-        from_attributes=True
+    model_config = ConfigDict(from_attributes=True)
 
 class Token(BaseModel):
-    access_token:str
-    token_type:str
+    access_token: str
+    token_type: str
 
 class TokenData(BaseModel):
-    username:Optional[str]=None
-
+    username: Optional[str] = None
