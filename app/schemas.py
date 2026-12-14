@@ -1,15 +1,16 @@
-from pydantic import BaseModel, ConfigDict, EmailStr
-from typing import Optional
 from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, EmailStr
+
 
 class UserBase(BaseModel):
     username: str
     email: EmailStr
 
-class UserCreate(BaseModel):
-    username: str
-    email: EmailStr
+
+class UserCreate(UserBase):
     password: str
+
 
 class UserOut(UserBase):
     id: int
@@ -17,22 +18,26 @@ class UserOut(UserBase):
 
     model_config = ConfigDict(from_attributes=True)
 
+
 class TaskBase(BaseModel):
     title: str
-    description: Optional[str] = None
+    description: str | None = None
     is_completed: bool = False
     priority: int = 2
-    due_date: Optional[datetime] = None
+    due_date: datetime | None = None
+
 
 class TaskCreate(TaskBase):
     pass
 
+
 class TaskUpdate(BaseModel):
-    title: Optional[str] = None
-    description: Optional[str] = None
-    is_completed: Optional[bool] = None
-    priority: Optional[int] = None
-    due_date: Optional[datetime] = None
+    title: str | None = None
+    description: str | None = None
+    is_completed: bool | None = None
+    priority: int | None = None
+    due_date: datetime | None = None
+
 
 class TaskOut(TaskBase):
     id: int
@@ -41,9 +46,11 @@ class TaskOut(TaskBase):
 
     model_config = ConfigDict(from_attributes=True)
 
+
 class Token(BaseModel):
     access_token: str
     token_type: str
 
+
 class TokenData(BaseModel):
-    username: Optional[str] = None
+    username: str | None = None

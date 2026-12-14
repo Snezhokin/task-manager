@@ -2,15 +2,17 @@ services:
   db:
     image: postgres:18
     environment:
-      POSTGRES_USER: taskuser
-      POSTGRES_PASSWORD: 18643851
-      POSTGRES_DB: taskdb
+      POSTGRES_USER: ${POSTGRES_USER:-taskuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-taskdb}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U taskuser -d taskdb"]
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${POSTGRES_USER:-taskuser} -d ${POSTGRES_DB:-taskdb}
       interval: 5s
       timeout: 5s
       retries: 5
@@ -24,11 +26,14 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    env_file:
+      - .env
     environment:
-      DATABASE_URL: postgresql://taskuser:18643851@db:5432/taskdb
-    volumes:
-      - .:/app
-    command: python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-taskuser}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-taskdb}
+    command:
+      - sh
+      - -c
+      - alembic upgrade head && exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 volumes:
   postgres_data:
